@@ -19,6 +19,7 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
@@ -77,9 +78,25 @@ class FeatureTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(icon, color: Theme.of(context).colorScheme.primary),
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: ConstructlyColors.blue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 22,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
                   const Spacer(),
-                  const Icon(Icons.arrow_forward_rounded, size: 20),
+                  const Icon(
+                    Icons.arrow_outward_rounded,
+                    size: 20,
+                    color: ConstructlyColors.muted,
+                  ),
                 ],
               ),
               const Spacer(),

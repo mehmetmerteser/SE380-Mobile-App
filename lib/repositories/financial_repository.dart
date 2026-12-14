@@ -6,6 +6,8 @@ import '../models/payment_records.dart';
 abstract interface class FinancialRepository {
   Stream<List<FinancialRecord>> watchRecords(String projectId);
 
+  Stream<List<SupplierDebt>> watchSupplierDebts(String projectId);
+
   Future<void> addRecord(FinancialRecord record);
 
   Future<void> saveSupplierDebt(SupplierDebt debt);
@@ -44,22 +46,47 @@ class FirestoreFinancialRepository implements FinancialRepository {
   }
 
   @override
+  Stream<List<SupplierDebt>> watchSupplierDebts(String projectId) {
+    return _firestore
+        .collection('projects')
+        .doc(projectId)
+        .collection('supplierDebts')
+        .orderBy('dueDate')
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs.map((document) {
+            final data = Map<String, Object?>.from(document.data());
+            final date = data['dueDate'];
+            if (date is Timestamp) {
+              data['dueDate'] = date.toDate().toIso8601String();
+            }
+            return SupplierDebt.fromMap(document.id, data);
+          }).toList(),
+        );
+  }
+
+  @override
   Future<void> addRecord(FinancialRecord record) {
     final data = record.toMap();
     data['recordedAt'] = Timestamp.fromDate(record.recordedAt);
-    return _records(record.projectId).doc(record.id).set(data);
+    final document = record.id.isEmpty
+        ? _records(record.projectId).doc()
+        : _records(record.projectId).doc(record.id);
+    return document.set(data);
   }
 
   @override
   Future<void> saveSupplierDebt(SupplierDebt debt) {
     final data = debt.toMap();
     data['dueDate'] = Timestamp.fromDate(debt.dueDate);
-    return _firestore
+    final collection = _firestore
         .collection('projects')
         .doc(debt.projectId)
-        .collection('supplierDebts')
-        .doc(debt.id)
-        .set(data, SetOptions(merge: true));
+        .collection('supplierDebts');
+    final document = debt.id.isEmpty
+        ? collection.doc()
+        : collection.doc(debt.id);
+    return document.set(data, SetOptions(merge: true));
   }
 
   @override

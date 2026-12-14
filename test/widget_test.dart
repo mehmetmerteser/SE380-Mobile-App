@@ -5,6 +5,11 @@ import 'package:se380_mobile_app/app/constructly_app.dart';
 
 void main() {
   testWidgets('admin demo opens the management dashboard', (tester) async {
+    tester.view.physicalSize = const Size(1024, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const ConstructlyApp());
 
     expect(find.text('Constructly'), findsOneWidget);
@@ -30,6 +35,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Çalışanlar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Çalışanlar'));
     await tester.pumpAndSettle();
 

@@ -36,8 +36,10 @@ Implemented backend preparation:
 
 Authentication is live on Android and web. Worker accounts are routed to a
 dedicated portal backed by worker task and payment repositories. Administrator
-management screens still use sample records while their Firestore repositories
-are integrated. iOS Firebase configuration is planned for the next iteration.
+accounts can create a project and manage apartment, cost, supplier-debt and
+worker-task records directly in Firestore. Dashboard totals update from the
+selected project's live collections. Demo access remains available without
+writing to Firebase. iOS Firebase configuration is planned for a later iteration.
 
 ## Repository structure
 

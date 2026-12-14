@@ -9,6 +9,13 @@ abstract interface class ProjectRepository {
   Stream<List<Apartment>> watchApartments(String projectId);
 
   Future<void> saveApartment(Apartment apartment);
+
+  Future<String> createProject({
+    required String name,
+    required String location,
+    required double budget,
+    required String ownerId,
+  });
 }
 
 class FirestoreProjectRepository implements ProjectRepository {
@@ -51,12 +58,40 @@ class FirestoreProjectRepository implements ProjectRepository {
 
   @override
   Future<void> saveApartment(Apartment apartment) {
-    return _firestore
+    final collection = _firestore
         .collection('projects')
         .doc(apartment.projectId)
-        .collection('apartments')
-        .doc(apartment.id)
-        .set(apartment.toMap(), SetOptions(merge: true));
+        .collection('apartments');
+    final document = apartment.id.isEmpty
+        ? collection.doc()
+        : collection.doc(apartment.id);
+    return document.set({
+      ...apartment.toMap(),
+      'projectId': apartment.projectId,
+    }, SetOptions(merge: true));
+  }
+
+  @override
+  Future<String> createProject({
+    required String name,
+    required String location,
+    required double budget,
+    required String ownerId,
+  }) async {
+    final project = _firestore.collection('projects').doc();
+    final batch = _firestore.batch();
+    batch.set(project, {
+      'name': name,
+      'location': location,
+      'memberIds': [ownerId],
+      'budget': budget,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+    batch.update(_firestore.collection('users').doc(ownerId), {
+      'projectIds': FieldValue.arrayUnion([project.id]),
+    });
+    await batch.commit();
+    return project.id;
   }
 
   String _dateString(Object? value) {

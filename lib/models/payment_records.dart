@@ -17,6 +17,19 @@ class SupplierDebt {
 
   double get remainingAmount => totalAmount - paidAmount;
 
+  factory SupplierDebt.fromMap(String id, Map<String, Object?> map) {
+    return SupplierDebt(
+      id: id,
+      projectId: map['projectId'] as String? ?? '',
+      supplierName: map['supplierName'] as String? ?? '',
+      totalAmount: (map['totalAmount'] as num?)?.toDouble() ?? 0,
+      paidAmount: (map['paidAmount'] as num?)?.toDouble() ?? 0,
+      dueDate:
+          DateTime.tryParse(map['dueDate'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+    );
+  }
+
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'supplierName': supplierName,

@@ -42,8 +42,11 @@ create their own attendance, report, material-request and issue records but
 cannot approve or edit management data. A user cannot promote their own role.
 These constraints are represented in `firestore.rules`.
 
-## Pending live configuration
+## Live configuration
 
-Run `flutterfire configure` with the team's real Firebase project before enabling
-Firebase initialization in `main.dart`. Do not commit service-account keys,
-passwords, signing keys or local environment files.
+Android and web use the team's `constructly-se380` Firebase project. An
+authenticated administrator can create the first project in the application;
+the owner is added to both `projects.memberIds` and `users.projectIds`. Project
+members then receive live apartment, financial, supplier and worker data through
+Firestore snapshot streams. Do not commit service-account keys, passwords,
+signing keys or local environment files.
