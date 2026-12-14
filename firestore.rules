@@ -57,6 +57,71 @@ service cloud.firestore {
         allow read: if canAccessProject(projectId);
         allow write: if isAdmin();
       }
+
+      match /workerTasks/{taskId} {
+        allow read: if canAccessProject(projectId);
+        allow create, delete: if isAdmin();
+        allow update: if isAdmin() || (
+          canAccessProject(projectId) &&
+          request.auth.uid == resource.data.workerId &&
+          request.resource.data.workerId == resource.data.workerId &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'updatedAt']) &&
+          request.resource.data.status in ['assigned', 'inProgress', 'completed']
+        );
+      }
+
+      match /workerAttendance/{attendanceId} {
+        allow read: if isAdmin() || (
+          canAccessProject(projectId) &&
+          request.auth.uid == resource.data.workerId
+        );
+        allow create: if canAccessProject(projectId) &&
+          request.auth.uid == request.resource.data.workerId;
+        allow update: if isAdmin() || (
+          canAccessProject(projectId) &&
+          request.auth.uid == resource.data.workerId &&
+          request.resource.data.workerId == resource.data.workerId &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['checkOutAt', 'status', 'updatedAt'])
+        );
+        allow delete: if isAdmin();
+      }
+
+      match /workerReports/{reportId} {
+        allow read: if isAdmin() || (
+          canAccessProject(projectId) &&
+          request.auth.uid == resource.data.workerId
+        );
+        allow create: if canAccessProject(projectId) &&
+          request.auth.uid == request.resource.data.workerId;
+        allow update, delete: if isAdmin();
+      }
+
+      match /materialRequests/{requestId} {
+        allow read: if isAdmin() || (
+          canAccessProject(projectId) &&
+          request.auth.uid == resource.data.workerId
+        );
+        allow create: if canAccessProject(projectId) &&
+          request.auth.uid == request.resource.data.workerId;
+        allow update, delete: if isAdmin();
+      }
+
+      match /workerIssues/{issueId} {
+        allow read: if isAdmin() || (
+          canAccessProject(projectId) &&
+          request.auth.uid == resource.data.workerId
+        );
+        allow create: if canAccessProject(projectId) &&
+          request.auth.uid == request.resource.data.workerId;
+        allow update, delete: if isAdmin();
+      }
+
+      match /announcements/{announcementId} {
+        allow read: if canAccessProject(projectId);
+        allow write: if isAdmin();
+      }
     }
   }
 }
