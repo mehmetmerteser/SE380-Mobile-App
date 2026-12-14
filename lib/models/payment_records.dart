@@ -51,6 +51,24 @@ class WorkerPayment {
 
   double get totalAmount => workDays * dailyWage;
 
+  factory WorkerPayment.fromMap(String id, Map<String, Object?> map) {
+    return WorkerPayment(
+      id: id,
+      projectId: map['projectId'] as String? ?? '',
+      workerId: map['workerId'] as String? ?? '',
+      workerName: map['workerName'] as String? ?? '',
+      workDays: (map['workDays'] as num?)?.toInt() ?? 0,
+      dailyWage: (map['dailyWage'] as num?)?.toDouble() ?? 0,
+      periodStart:
+          DateTime.tryParse(map['periodStart'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      periodEnd:
+          DateTime.tryParse(map['periodEnd'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      isPaid: map['isPaid'] as bool? ?? false,
+    );
+  }
+
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'workerId': workerId,

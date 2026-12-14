@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/theme/constructly_theme.dart';
 import '../../../repositories/auth_repository.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../worker/presentation/worker_portal_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -27,9 +28,15 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _openDemo() {
+  void _openAdminDemo() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const DashboardScreen()),
+    );
+  }
+
+  void _openWorkerDemo() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const WorkerPortalScreen.demo()),
     );
   }
 
@@ -49,8 +56,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              DashboardScreen(userName: profile.name, isDemo: false),
+          builder: (_) => profile.isAdmin
+              ? DashboardScreen(
+                  userName: profile.name,
+                  isDemo: false,
+                  user: profile,
+                )
+              : WorkerPortalScreen(worker: profile),
         ),
       );
     } on FirebaseAuthException catch (error) {
@@ -190,18 +202,30 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 12),
                               OutlinedButton(
-                                onPressed: _openDemo,
+                                onPressed: _openAdminDemo,
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size.fromHeight(52),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                 ),
-                                child: const Text('Demo ile devam et'),
+                                child: const Text('Yönetici demosunu aç'),
+                              ),
+                              const SizedBox(height: 10),
+                              OutlinedButton.icon(
+                                onPressed: _openWorkerDemo,
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(52),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.engineering_rounded),
+                                label: const Text('Çalışan demosunu aç'),
                               ),
                               const SizedBox(height: 18),
                               const Text(
-                                'Canlı giriş Firebase Authentication ile korunur. Arayüzü kullanıcı oluşturmadan incelemek için demo seçeneğini kullanabilirsiniz.',
+                                'Canlı giriş Firebase Authentication ile korunur ve kullanıcı rolüne göre doğru paneli açar. Arayüzleri hesap oluşturmadan incelemek için demo seçeneklerini kullanabilirsiniz.',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Colors.black54,

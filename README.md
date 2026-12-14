@@ -29,9 +29,14 @@ Implemented backend preparation:
 - User roles and application data models
 - Authentication, project, apartment, and financial repositories
 - Initial Firestore schema documentation and security rules
+- Role-based routing for administrator and worker accounts
+- Worker portal with assigned tasks, task progress, work days, and payments
+- Administrator task assignment with worker and assigning-manager attribution
+- Worker attendance, daily reports, material requests, issue reports, and announcements
 
-Authentication is live on Android and web. Dashboard, apartment, cost, supplier,
-and worker screens still use sample records while their Firestore repositories
+Authentication is live on Android and web. Worker accounts are routed to a
+dedicated portal backed by worker task and payment repositories. Administrator
+management screens still use sample records while their Firestore repositories
 are integrated. iOS Firebase configuration is planned for the next iteration.
 
 ## Repository structure

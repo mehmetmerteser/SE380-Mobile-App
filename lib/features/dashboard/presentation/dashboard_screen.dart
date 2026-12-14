@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/constructly_theme.dart';
 import '../../../core/widgets/dashboard_widgets.dart';
+import '../../../models/app_user.dart';
 import '../../../repositories/auth_repository.dart';
 import '../../apartments/presentation/apartment_list_screen.dart';
 import '../../auth/presentation/login_screen.dart';
@@ -14,10 +15,12 @@ class DashboardScreen extends StatelessWidget {
     super.key,
     this.userName = 'Mert',
     this.isDemo = true,
+    this.user,
   });
 
   final String userName;
   final bool isDemo;
+  final AppUser? user;
 
   void _open(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -135,9 +138,19 @@ class DashboardScreen extends StatelessWidget {
                           ),
                           FeatureTile(
                             title: 'Çalışanlar',
-                            subtitle: 'Yevmiye ve ödeme kayıtlarını yönetin',
+                            subtitle: 'Çalışanlara görev atayın ve ilerlemeyi izleyin',
                             icon: Icons.engineering_rounded,
-                            onTap: () => _open(context, const WorkerScreen()),
+                            onTap: () => _open(
+                              context,
+                              WorkerScreen(
+                                adminId: user?.id ?? 'demo-admin',
+                                adminName: userName,
+                                projectId: user?.projectIds.isNotEmpty == true
+                                    ? user!.projectIds.first
+                                    : null,
+                                isDemo: isDemo,
+                              ),
+                            ),
                           ),
                         ],
                       );
